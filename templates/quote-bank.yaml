@@ -1,0 +1,7 @@
+# Verbatim audience language. One entry per quote. Never paraphrase.
+# source_type: comment | review | reddit | forum | survey | call
+- quote: "<exact words>"
+  bucket: pain            # cta_reply | request | question | objection | pain | praise | other
+  likes: 0
+  source_type: comment
+  source_url: https://example.com/post/1

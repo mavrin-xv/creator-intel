@@ -1,0 +1,12 @@
+{
+  "name": "creator-intel",
+  "description": "Creator and competitor research from a handle or URL: profile metrics, outlier posts, local transcripts, hook and structure breakdown, comment mining with a quote bank, 30-day trend scans and sourced competitor evidence packs. Free data path with yt-dlp and Whisper; paid scrapers optional.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Artem Mavrin",
+    "url": "https://github.com/mavrin-xv"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/mavrin-xv/creator-intel",
+  "repository": "https://github.com/mavrin-xv/creator-intel"
+}

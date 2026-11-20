@@ -1,0 +1,9 @@
+claims: 42  with proof: 40  flagged UNVERIFIED/NOT FOUND: 2  unsupported: 0
+quote bank: 26 quotes from 3 source types (comment, reddit, review)
+
+## Changes since baseline: 2 new, 1 gone
++ [Offer and pricing] Lifetime plan removed from the pricing page; still mentioned in a 2025 FAQ https://crumbline.example.com/faq
++ [Ads] Ad "The $14 tool bakeries hide" running since 2026-11-02 https://ads.example.com/crumbline/ad2
+- lifetime plan $349
+
+PASS

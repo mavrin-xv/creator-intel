@@ -1,0 +1,60 @@
+- quote: "Where do you even buy lava rocks? Hardware store?"
+  bucket: question
+  likes: 412
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "Does this work in a gas oven? Mine vents a lot of steam out the back."
+  bucket: question
+  likes: 288
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "I struggle with ear every single time, the score just closes up"
+  bucket: pain
+  likes: 230
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "Is it safe to pour water on hot rocks? Won't they crack?"
+  bucket: question
+  likes: 205
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "My loaf always fails at the shaping step, it spreads like a pancake"
+  bucket: pain
+  likes: 175
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "I can't get an open crumb no matter what hydration I use"
+  bucket: pain
+  likes: 160
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "How long do the rocks take to heat up before the loaf goes in?"
+  bucket: question
+  likes: 140
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "Can you do one on baguettes with this setup?"
+  bucket: request
+  likes: 97
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "Lava rocks sound like a scam, I doubt it changes anything vs a cast iron pan"
+  bucket: objection
+  likes: 64
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "please make a video on rye with the rocks"
+  bucket: request
+  likes: 55
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "Part 2 with whole wheat please"
+  bucket: request
+  likes: 49
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
+- quote: "Too expensive to run the oven that long just for steam"
+  bucket: objection
+  likes: 41
+  source_type: comment
+  source_url: https://www.youtube.com/shorts/jrS05example
