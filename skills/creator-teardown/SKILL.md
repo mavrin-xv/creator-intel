@@ -24,7 +24,7 @@ One handle in, one report out that says why the account works and what to copy. 
 5. **Comments.** Run `comment-mining` on the two best outliers. Look for the comment-gate word if `profile_stats.py` flagged posts with comments above 1.5x likes.
 6. **Find the money.** Read the bio, pinned posts, captions and link in bio. Name the monetization model (course, community, product, services, sponsors, affiliate), the lead magnet, and the CTA mechanics. If none is visible, write "not visible" rather than guessing.
 7. **Write the report** with `templates/teardown.md` (repo root; the installer also copies it into this skill folder). Sections and what goes in each: [references/five-dimensions.md](references/five-dimensions.md).
-8. **Adapt.** End with 3 to 5 moves the user can make this week, each tied to a finding with its evidence ("Their 'nobody tells you' hooks score 3x to 5x; try it on your three most common beginner mistakes").
+8. **Adapt.** If the user keeps a hook canon (`templates/hook-canon.md`, filled from their own account and reference creators; see `docs/build-your-own-canon.md` in the pack repo), check each move against it and say which shapes are new to it. End with 3 to 5 moves the user can make this week, each tied to a finding with its evidence ("Their 'nobody tells you' hooks score 3x to 5x; try it on your three most common beginner mistakes").
 
 ## Hard rules
 

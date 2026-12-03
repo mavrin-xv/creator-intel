@@ -13,6 +13,12 @@ and (with --bank) a quote-bank YAML you can append to across creators.
 Usage:
   python mine_comments.py c.info.json [--top 5] [--bank quotes.yaml --source-url URL]
 Stdlib only.
+
+Your own buckets: --config my.json reads the "comments" section: "buckets" (a list
+of {"name", "pattern", "case_sensitive"}, checked in order), "bank_buckets",
+"min_quote_chars", "repeat_words" and "repeat_min". The shipped defaults are in
+templates/creator-intel.example.json at the repo root. Order: flag, then config,
+then the built-in values below. No config means the built-in values.
 """
 import argparse
 import sys
@@ -29,8 +35,42 @@ BUCKETS = [
     ("praise", r"\b(love|great|amazing|best|thank|helpful|finally|genius|so good)\b"),
 ]
 
+CASE_SENSITIVE = {"cta_reply"}                      # matched on the raw text, not lowercased
+BANK_BUCKETS = ["question", "objection", "pain", "request"]
+MIN_QUOTE_CHARS = 15
+REPEAT_WORDS = 3
+REPEAT_MIN = 3
+
 TEXT_KEYS = ["text", "comment", "body", "content", "message"]
 LIKE_KEYS = ["like_count", "likes", "diggCount", "digg_count", "likeCount", "votes"]
+
+def load_config(path, section):
+    """Return one section of the optional JSON config, or {} when no path is given."""
+    if not path:
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except OSError as e:
+        raise SystemExit(f"config: cannot read {path}: {e.strerror}")
+    except ValueError as e:
+        raise SystemExit(f"config: {path} is not valid JSON ({e})")
+    sec = data.get(section) if isinstance(data, dict) else None
+    return sec if isinstance(sec, dict) else {}
+
+
+def load_rules(items, what):
+    """Turn [{"name": ..., "pattern": ...}, ...] from the config into (name, regex) pairs."""
+    out = []
+    for it in items if isinstance(items, list) else []:
+        if not isinstance(it, dict) or not it.get("name") or not isinstance(it.get("pattern"), str):
+            raise SystemExit(f"config: each {what} needs a name and a pattern")
+        try:
+            re.compile(it["pattern"])
+        except re.error as e:
+            raise SystemExit(f"config: bad regex in {what} '{it['name']}': {e}")
+        out.append(it)
+    return out
 
 
 def get(d, keys):
@@ -60,8 +100,8 @@ def load(path):
 def bucket(text):
     t = text.strip()
     for name, rx in BUCKETS:
-        flags = 0 if name == "cta_reply" else re.I
-        if re.search(rx, t if name == "cta_reply" else t.lower(), flags):
+        flags = 0 if name in CASE_SENSITIVE else re.I
+        if re.search(rx, t if name in CASE_SENSITIVE else t.lower(), flags):
             return name
     return "other"
 
@@ -87,7 +127,24 @@ def main():
     ap.add_argument("--bank", help="append quotes to this YAML file")
     ap.add_argument("--source-url", default="", help="URL of the post the comments came from")
     ap.add_argument("--source-type", default="comment")
+    ap.add_argument("--config", help="JSON file with a \"comments\" section (buckets and limits)")
     a = ap.parse_args()
+
+    cfg = load_config(a.config, "comments")
+    rules = load_rules(cfg.get("buckets"), "bucket")
+    if rules:
+        BUCKETS[:] = [(r["name"], r["pattern"]) for r in rules]
+        CASE_SENSITIVE.clear()
+        CASE_SENSITIVE.update(r["name"] for r in rules if r.get("case_sensitive", r["name"] == "cta_reply"))
+    bank_buckets = cfg["bank_buckets"] if isinstance(cfg.get("bank_buckets"), list) else BANK_BUCKETS
+
+    def cfg_int(key, default):
+        v = cfg.get(key)
+        return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else default
+
+    min_chars = cfg_int("min_quote_chars", MIN_QUOTE_CHARS)
+    rep_words = cfg_int("repeat_words", REPEAT_WORDS)
+    rep_min = cfg_int("repeat_min", REPEAT_MIN)
 
     cs = load(a.comments)
     if not cs:
@@ -114,14 +171,14 @@ def main():
         print(", ".join(f"{w} x{n}" for w, n in words.most_common(5))
               + "\nA repeated one-word reply means the creator runs a 'comment WORD' offer. Find what it delivers.")
 
-    grams = Counter(g for c in cs for g in set(ngrams(c["text"])))
-    rep = sorted(((g, n) for g, n in grams.items() if n >= 3), key=lambda x: (-x[1], x[0]))[:10]
+    grams = Counter(g for c in cs for g in set(ngrams(c["text"], rep_words)))
+    rep = sorted(((g, n) for g, n in grams.items() if n >= rep_min), key=lambda x: (-x[1], x[0]))[:10]
     if rep:
-        print("\n### Phrases the audience repeats (3+ comments)\n")
+        print(f"\n### Phrases the audience repeats ({rep_min}+ comments)\n")
         print(", ".join(f"\"{g}\" x{n}" for g, n in rep))
 
     if a.bank:
-        keep = [c for c in cs if c["bucket"] in ("question", "objection", "pain", "request") and len(c["text"]) > 15]
+        keep = [c for c in cs if c["bucket"] in bank_buckets and len(c["text"]) > min_chars]
         with open(a.bank, "a", encoding="utf-8") as f:
             for c in sorted(keep, key=lambda c: -c["likes"]):
                 f.write(f"- quote: {yaml_quote(c['text'])}\n  bucket: {c['bucket']}\n  likes: {c['likes']}\n"

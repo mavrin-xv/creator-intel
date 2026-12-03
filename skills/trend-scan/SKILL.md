@@ -23,7 +23,7 @@ A trend is the same topic showing up in several unrelated places in the same few
    - X and news: web search with a date filter, or a scraper export.
    If the last30days skill is installed, run it first and paste its items into the CSV; this pack does the scoring step only.
 3. **Judge impact.** For each item, set `impact` 1 to 10: how much it matters to the user's audience and offer. Set `confidence` 1 to 10 if you have a reason (a primary source, numbers). Leave blank to use the defaults.
-4. **Score.** `python3 scripts/trend_score.py work/trend-items.csv --days 30`. Items are grouped into trends by shared title words; method in [references/scoring.md](references/scoring.md).
+4. **Score.** `python3 scripts/trend_score.py work/trend-items.csv --days 30`. Items are grouped into trends by shared title words; method in [references/scoring.md](references/scoring.md). The weights and bands are a shipped example: with your own, add `--config work/creator-intel.json` (defaults in `templates/creator-intel.example.json`, repo root); see `docs/build-your-own-canon.md` in the pack repo.
 5. **Read the top trends.** Open at least two items per trend. Write one line: what changed, who cares, why now.
 6. **Act.** For ACT NOW and this-week trends, write 2 content angles each, using the user's offer.
 

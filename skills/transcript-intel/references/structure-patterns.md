@@ -1,5 +1,7 @@
 # Structure patterns
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo.
+
 | Pattern | Shape | How to spot it |
 |---|---|---|
 | list | hook with a count, then item 1..N, fastest item last | "first", "second", "number three" |

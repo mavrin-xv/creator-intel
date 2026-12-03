@@ -22,6 +22,11 @@ Usage:
   python hooks.py --posts posts.json            titles/captions from fetch_posts.py
   python hooks.py --text "Stop proofing your dough in the fridge."
 Add --json for machine-readable output. Stdlib only.
+
+Your own rule table: --config my.json reads the "hooks" section ("rules" as a list
+of {"name", "pattern"}, and "seconds"). The shipped defaults are in
+templates/creator-intel.example.json at the repo root. Order: flag, then config,
+then the built-in table below. No config means the built-in table.
 """
 import argparse
 import json
@@ -40,6 +45,34 @@ RULES = [
     ("pov", r"^(pov|if you'?re a|if you are a|me when|when you)\b"),
     ("contrast", r"\b(vs\.?|versus|before and after|instead of|but actually|not .+ but)\b"),
 ]
+
+def load_config(path, section):
+    """Return one section of the optional JSON config, or {} when no path is given."""
+    if not path:
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except OSError as e:
+        raise SystemExit(f"config: cannot read {path}: {e.strerror}")
+    except ValueError as e:
+        raise SystemExit(f"config: {path} is not valid JSON ({e})")
+    sec = data.get(section) if isinstance(data, dict) else None
+    return sec if isinstance(sec, dict) else {}
+
+
+def load_rules(items, what):
+    """Turn [{"name": ..., "pattern": ...}, ...] from the config into (name, regex) pairs."""
+    out = []
+    for it in items if isinstance(items, list) else []:
+        if not isinstance(it, dict) or not it.get("name") or not isinstance(it.get("pattern"), str):
+            raise SystemExit(f"config: each {what} needs a name and a pattern")
+        try:
+            re.compile(it["pattern"])
+        except re.error as e:
+            raise SystemExit(f"config: bad regex in {what} '{it['name']}': {e}")
+        out.append(it)
+    return out
 
 
 def hook_from_packed(text, seconds=3.0):
@@ -83,9 +116,17 @@ def main():
     ap.add_argument("files", nargs="*")
     ap.add_argument("--posts")
     ap.add_argument("--text", action="append")
-    ap.add_argument("--seconds", type=float, default=3.0)
+    ap.add_argument("--seconds", type=float, default=None)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--config", help="JSON file with a \"hooks\" section (rules, seconds)")
     a = ap.parse_args()
+
+    cfg = load_config(a.config, "hooks")
+    rules = load_rules(cfg.get("rules"), "hook rule")
+    if rules:
+        RULES[:] = [(r["name"], r["pattern"]) for r in rules]
+    if a.seconds is None:
+        a.seconds = float(cfg["seconds"]) if isinstance(cfg.get("seconds"), (int, float)) else 3.0
 
     items = []
     for f in a.files:

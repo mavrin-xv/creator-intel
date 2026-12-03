@@ -17,6 +17,7 @@ description: Transcribes any video or audio (YouTube, TikTok, Instagram Reels, X
    - Use `--prompt "levain, banneton, Juniper & Rye"` for jargon. Use `--model base` when only hooks matter, `medium` or larger for accents and noisy audio.
    - No Whisper installed, or the user already has a transcript with word timings: `--from-json`.
 2. **Hooks.** `python3 scripts/hooks.py work/*.txt` takes everything said in the first 3 seconds and labels it. `--posts posts.json` does the same for titles and captions. The labels are a first pass; correct them by reading. Types and formulas: [references/hook-types.md](references/hook-types.md).
+   - The hook types, formulas and structure patterns are a shipped example. With your own rule table, add `--config work/creator-intel.json` (defaults in `templates/creator-intel.example.json`, repo root). To build your own, see `docs/build-your-own-canon.md` in the pack repo.
 3. **Structure.** Read the whole transcript and name the body pattern (list, story arc, hot take, myth busting, before and after, how-to, case study, comparison) with [references/structure-patterns.md](references/structure-patterns.md). Mark with timestamps: hook end, setup, payoff, re-hooks, CTA.
 4. **Atoms.** Pull out: claims (with timestamps), numbers, verbatim quotable lines, the CTA wording, and any lead magnet named.
 5. **Why it works.** One paragraph per video: what the hook promises, when the promise is paid, what keeps a viewer past second 10.

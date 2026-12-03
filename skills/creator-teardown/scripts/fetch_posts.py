@@ -37,7 +37,7 @@ import urllib.request
 
 ALIASES = {
     "id": ["id", "video_id", "shortcode", "aweme_id", "post_id", "pk"],
-    "url": ["webpage_url", "url", "post_url", "video_url", "link", "permalink"],
+    "url": ["webpage_url", "url", "post_url", "share_url", "video_url", "link", "permalink"],
     "title": ["title", "fulltitle", "name"],
     "caption": ["description", "caption", "desc", "text", "full_text"],
     "views": ["view_count", "views", "playCount", "play_count", "video_view_count",
@@ -76,7 +76,7 @@ def to_date(v):
         return f"{s[:4]}-{s[4:6]}-{s[6:]}"
     if s.isdigit() and len(s) >= 9:  # unix seconds (or ms)
         n = int(s) / (1000 if len(s) >= 13 else 1)
-        return dt.datetime.utcfromtimestamp(n).strftime("%Y-%m-%d")
+        return dt.datetime.fromtimestamp(n, dt.timezone.utc).strftime("%Y-%m-%d")
     return s[:10]
 
 
@@ -178,8 +178,11 @@ def from_http(handle, limit):
         sys.exit("Set CI_HTTP_URL, e.g. https://api.example.com/v1/tiktok/profile?handle={handle}")
     headers = json.loads(os.environ.get("CI_HTTP_HEADERS", "{}"))
     req = urllib.request.Request(tpl.format(handle=handle.lstrip("@"), limit=limit), headers=headers)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return load_any(r.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return load_any(r.read().decode("utf-8"))
+    except OSError as e:
+        sys.exit(f"http provider failed ({e}). Check CI_HTTP_URL and CI_HTTP_HEADERS.")
 
 
 def main():
@@ -200,6 +203,8 @@ def main():
     a = p.parse_args()
 
     if a.provider == "file":
+        if not os.path.isfile(a.target):
+            sys.exit(f"--provider file: no such file: {a.target}")
         with open(a.target, encoding="utf-8") as f:
             raw = load_any(f.read())
     elif a.provider == "http":

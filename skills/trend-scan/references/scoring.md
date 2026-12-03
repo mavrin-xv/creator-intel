@@ -1,5 +1,8 @@
 # Trend scoring
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo.
+> `trend_score.py` reads its weights from the `trends` section of a config JSON when you pass `--config` (defaults: `templates/creator-intel.example.json`). That JSON is the slot; this page describes the shipped weights.
+
 ## Per item
 - **Freshness**: 1.0 today, falling in a straight line to 0.2 at the edge of the window (`--days`, 30 by default). Older items are dropped.
 - **Engagement**: the item's percentile within its own source (0 to 1). A top Reddit post and a top YouTube video both score near 1.
@@ -22,4 +25,4 @@ Items join a trend when their titles share at least `--min-shared` (default 2) c
 
 The script also warns when a trend scores 50 or more from a single source.
 
-These weights are defaults, not measured truths. Change them in `trend_score.py` if your niche moves faster or slower.
+These weights are defaults, not measured truths. If your niche moves faster or slower, change them in the `trends` section of the config JSON and pass it with `--config`.

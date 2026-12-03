@@ -22,16 +22,73 @@ Bands: 80+ act now, 50-79 this week, 20-49 backlog, under 20 skip.
 Usage:
   python trend_score.py items.csv [--today YYYY-MM-DD] [--days 30] [--min-shared 2]
 Stdlib only.
+
+Your own weights: --config my.json reads the "trends" section (same keys as
+DEFAULTS below, plus "stop_words"). The shipped defaults are in
+templates/creator-intel.example.json at the repo root. Order: flag, then config,
+then DEFAULTS. No config means DEFAULTS.
 """
 import argparse
 import sys
 import csv
 import datetime as dt
+import json
 import re
 from collections import defaultdict
 
 STOP = set("the a an and or of to in on for with is are was it this that you your how why what new "
            "just now get got from by at as be vs who will can its into".split())
+
+DEFAULTS = {
+    "days": 30,                    # window; older items are dropped
+    "min_shared": 2,               # title words two items must share to group
+    "fresh_floor": 0.2,            # freshness at the edge of the window (1.0 today)
+    "default_impact": 5,           # blank impact counts as this
+    "default_confidence": 5,       # blank confidence counts as this
+    "multi_source_min": 3,         # distinct sources that earn the bonus
+    "multi_source_bonus": 1,       # added to confidence (cap 10)
+    "single_source_penalty": 2,    # taken off confidence when one source only
+    "heat_base": 0.5,              # heat = freshness x (heat_base + engagement percentile)
+    "bands": [[80, "ACT NOW"], [50, "this week"], [20, "backlog"]],
+    "band_below": "skip",
+    "single_source_warn": 50,      # warn when a one-source trend reaches this priority
+}
+CFG = dict(DEFAULTS)
+
+
+def load_config(path, section):
+    """Return one section of the optional JSON config, or {} when no path is given."""
+    if not path:
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except OSError as e:
+        raise SystemExit(f"config: cannot read {path}: {e.strerror}")
+    except ValueError as e:
+        raise SystemExit(f"config: {path} is not valid JSON ({e})")
+    sec = data.get(section) if isinstance(data, dict) else None
+    return sec if isinstance(sec, dict) else {}
+
+
+def apply_config(cfg):
+    """Copy known keys with the right type into CFG; everything else is ignored."""
+    for k, d in DEFAULTS.items():
+        v = cfg.get(k)
+        if k == "bands":
+            if isinstance(v, list) and v:
+                try:
+                    CFG[k] = sorted(([float(x[0]), str(x[1])] for x in v), key=lambda x: -x[0])
+                except (TypeError, ValueError, IndexError):
+                    raise SystemExit('config: "bands" must be a list of [minimum priority, label] pairs')
+        elif isinstance(d, str):
+            if isinstance(v, str):
+                CFG[k] = v
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            CFG[k] = int(v) if k in ("days", "min_shared", "multi_source_min") else v
+    if isinstance(cfg.get("stop_words"), list):
+        STOP.clear()
+        STOP.update(str(w).lower() for w in cfg["stop_words"])
 
 
 def kw(t):
@@ -46,7 +103,10 @@ def num(v, d=0.0):
 
 
 def band(p):
-    return "ACT NOW" if p >= 80 else "this week" if p >= 50 else "backlog" if p >= 20 else "skip"
+    for floor, name in CFG["bands"]:
+        if p >= floor:
+            return name
+    return CFG["band_below"]
 
 
 def main():
@@ -58,9 +118,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("items")
     ap.add_argument("--today")
-    ap.add_argument("--days", type=int, default=30)
-    ap.add_argument("--min-shared", type=int, default=2, help="title words two items must share to group")
+    ap.add_argument("--days", type=int, default=None)
+    ap.add_argument("--min-shared", type=int, default=None, help="title words two items must share to group")
+    ap.add_argument("--config", help="JSON file with a \"trends\" section (weights, bands, stop words)")
     a = ap.parse_args()
+    apply_config(load_config(a.config, "trends"))
+    if a.days is None:
+        a.days = CFG["days"]
+    if a.min_shared is None:
+        a.min_shared = CFG["min_shared"]
+    floor = CFG["fresh_floor"]
+    warn = CFG["single_source_warn"]
     today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
     rows = list(csv.DictReader(open(a.items, encoding="utf-8")))
 
@@ -73,7 +141,7 @@ def main():
         if age > a.days:
             continue
         r["age"] = age
-        r["fresh"] = max(0.2, 1 - 0.8 * age / a.days)
+        r["fresh"] = max(floor, 1 - (1 - floor) * age / a.days)
         r["kw"] = kw(r.get("title", ""))
         kept.append(r)
     dropped = len(rows) - len(kept)
@@ -100,13 +168,13 @@ def main():
     for g in groups:
         its = g["items"]
         srcs = {i.get("source") for i in its}
-        imp = sum(num(i.get("impact"), 5.0) for i in its) / len(its)
-        conf = sum(num(i.get("confidence"), 5.0) for i in its) / len(its)
-        if len(srcs) >= 3:
-            conf = min(10, conf + 1)
+        imp = sum(num(i.get("impact"), float(CFG["default_impact"])) for i in its) / len(its)
+        conf = sum(num(i.get("confidence"), float(CFG["default_confidence"])) for i in its) / len(its)
+        if len(srcs) >= CFG["multi_source_min"]:
+            conf = min(10, conf + CFG["multi_source_bonus"])
         elif len(srcs) == 1:
-            conf = max(0, conf - 2)
-        heat = sum(i["fresh"] * (0.5 + i["eng_pct"]) for i in its) / len(its)
+            conf = max(0, conf - CFG["single_source_penalty"])
+        heat = sum(i["fresh"] * (CFG["heat_base"] + i["eng_pct"]) for i in its) / len(its)
         common = set.intersection(*(i["kw"] for i in its)) if len(its) > 1 else its[0]["kw"]
         label = its[0].get("title", "")[:60]
         out.append({"label": label, "common": sorted(common)[:5], "n": len(its), "sources": sorted(srcs),
@@ -122,9 +190,9 @@ def main():
     print("\nEvidence for the top 3:")
     for o in out[:3]:
         print(f"- {o['label']}: " + " ".join(u for u in o["urls"] if u))
-    single = [o for o in out if len(o["sources"]) == 1 and o["priority"] >= 50]
+    single = [o for o in out if len(o["sources"]) == 1 and o["priority"] >= warn]
     if single:
-        print(f"\n{len(single)} trend(s) scored 50+ from a single source. Look for a second source before acting.")
+        print(f"\n{len(single)} trend(s) scored {warn:g}+ from a single source. Look for a second source before acting.")
 
 
 if __name__ == "__main__":

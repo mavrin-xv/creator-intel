@@ -17,6 +17,11 @@ Usage:
                      [--csv out.csv]
 Input is the JSON written by creator-teardown/scripts/fetch_posts.py.
 Stdlib only.
+
+Your own cut-offs: --config my.json reads the "outliers" section ("breakout",
+"outlier" and "flop" scores, "window", "min_baseline"). The shipped defaults are in
+templates/creator-intel.example.json at the repo root. Order: flag, then config,
+then the built-in values below. No config means the built-in values.
 """
 import argparse
 import sys
@@ -31,14 +36,47 @@ STOP = set("the a an and or of to in on for with is are was it this that you you
            "what my at by from be as not do does vs".split())
 
 
+DEFAULTS = {
+    "breakout": 5,        # score at or above this = BREAKOUT
+    "outlier": 2,         # score at or above this = outlier
+    "flop": 0.5,          # score under this = flop
+    "window": 9,          # prior posts in the baseline
+    "min_baseline": 3,    # fewer prior posts than this: fall back to the whole lane
+}
+CFG = dict(DEFAULTS)
+
+
+def load_config(path, section):
+    """Return one section of the optional JSON config, or {} when no path is given."""
+    if not path:
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except OSError as e:
+        raise SystemExit(f"config: cannot read {path}: {e.strerror}")
+    except ValueError as e:
+        raise SystemExit(f"config: {path} is not valid JSON ({e})")
+    sec = data.get(section) if isinstance(data, dict) else None
+    return sec if isinstance(sec, dict) else {}
+
+
+def apply_config(cfg):
+    """Copy known positive numbers into CFG; everything else is ignored."""
+    for k in DEFAULTS:
+        v = cfg.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+            CFG[k] = int(v) if k in ("window", "min_baseline") else v
+
+
 def band(x):
     if x is None:
         return "no baseline"
-    if x >= 5:
+    if x >= CFG["breakout"]:
         return "BREAKOUT"
-    if x >= 2:
+    if x >= CFG["outlier"]:
         return "outlier"
-    if x < 0.5:
+    if x < CFG["flop"]:
         return "flop"
     return "normal"
 
@@ -79,11 +117,17 @@ def main():
             pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("posts")
-    ap.add_argument("--window", type=int, default=9, help="prior posts in the baseline (default 9)")
-    ap.add_argument("--min-baseline", type=int, default=3)
+    ap.add_argument("--window", type=int, default=None, help="prior posts in the baseline (default 9)")
+    ap.add_argument("--min-baseline", type=int, default=None)
     ap.add_argument("--metric", default="views", choices=["views", "likes", "comments", "shares"])
     ap.add_argument("--csv")
+    ap.add_argument("--config", help="JSON file with an \"outliers\" section (band cut-offs, window)")
     a = ap.parse_args()
+    apply_config(load_config(a.config, "outliers"))
+    if a.window is None:
+        a.window = CFG["window"]
+    if a.min_baseline is None:
+        a.min_baseline = CFG["min_baseline"]
     posts = json.load(open(a.posts, encoding="utf-8"))
     rows = score(posts, a.window, a.min_baseline, a.metric)
     rows.sort(key=lambda r: r["score"] or 0, reverse=True)

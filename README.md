@@ -18,10 +18,20 @@ pip install yt-dlp faster-whisper       # free data path; ffmpeg must be on PATH
 ```
 
 <!-- install-notes:start -->
-Other ways in: as a Claude Code plugin, run `/plugin marketplace add mavrin-xv/creator-intel` and then `/plugin install creator-intel@creator-intel`. For Codex or another agent that reads `SKILL.md`, copy the folders under `skills/` into its skills directory. On Windows, run `install.sh` from Git Bash or WSL and type `py -3` where these docs say `python3`.
+Other ways in: as a Claude Code plugin, run `/plugin marketplace add mavrin-xv/creator-intel` and then `/plugin install creator-intel@creator-intel`. For Codex or another agent that reads `SKILL.md`, copy the folders under `skills/` into its skills directory (for Codex, `~/.codex/skills`) and copy `templates/` into each copied skill folder, as `install.sh` does: `for s in skills/*/; do cp -R "$s" ~/.codex/skills/; cp -R templates ~/.codex/skills/$(basename "$s")/; done`. Slash commands are Claude Code only; elsewhere, say the phrases in the "Say" column below. On Windows, run `install.sh` from Git Bash or WSL and type `py -3` where these docs say `python3`.
 <!-- install-notes:end -->
 
 Then in Claude Code: `/teardown https://www.youtube.com/@somecreator/shorts`
+
+## For agents: start here
+
+Needs Python 3.8+. The free data path also needs `yt-dlp`, `ffmpeg` and `faster-whisper` (or `openai-whisper`); no accounts or keys. Without network or yt-dlp, use a saved export with `--provider file`.
+
+1. Install (above) and keep the clone: `docs/` and `examples/` are not copied into the skills folder. Paths in a `SKILL.md` are relative to that skill's folder, so call scripts by full path, for example `python3 ~/.claude/skills/creator-teardown/scripts/fetch_posts.py`.
+2. Prove it works offline: from `examples/juniper-rye-teardown`, run the commands in [AGENTS.md](AGENTS.md); all exit 0 and `evidence_check.py` prints PASS.
+3. Read `skills/creator-teardown/SKILL.md` first. It calls `outlier-finder`, `transcript-intel` and `comment-mining` in order. `trend-scan` and `competitor-research` are separate jobs.
+4. Ask the owner: the handle or URL and platform, their own niche and offer (so "what to copy" is theirs), and whether they have a scraper export or need yt-dlp. For Instagram, ask for `--cookies <browser>` or an export.
+5. Fill the slots for their niche, not the shipped baking example: `templates/hook-canon.md` (copy to `work/`) and, for their own hook rules, comment buckets or trend weights, a copy of `templates/creator-intel.example.json` passed with `--config`. [docs/build-your-own-canon.md](docs/build-your-own-canon.md) has a recipe and a test for each.
 
 ---
 
@@ -102,6 +112,10 @@ COPY      "nobody tells you" + side by side in the first frame
 
 Scripts do the counting and scoring. The agent reads the posts and transcripts and writes the judgement.
 
+## Make it yours
+
+The hook types, title skeletons, structure patterns, comment buckets and trend weights in this pack are a shipped example. The pack studies other creators; your own canon is one file you fill from 3 to 5 reference creators plus your own account (`templates/hook-canon.md`). Rule tables and weights live in a JSON config (`templates/creator-intel.example.json`) that `hooks.py`, `outliers.py`, `mine_comments.py` and `trend_score.py` read with `--config`. Recipes and a held-out test for each: [docs/build-your-own-canon.md](docs/build-your-own-canon.md).
+
 ## Configure
 
 | Variable | Used by | What it does |
@@ -110,6 +124,8 @@ Scripts do the counting and scoring. The agent reads the posts and transcripts a
 | `CI_HTTP_HEADERS` | same | JSON headers, for example your API key |
 | `WHISPER_DEVICE` | `transcribe.py` | `cpu` (default) or `cuda` |
 | `YOUTUBE_API_KEY` | optional, by hand | YouTube Data API for large channel histories |
+
+`--config <file>` on `hooks.py`, `outliers.py`, `mine_comments.py` and `trend_score.py` replaces the built-in rule tables, cut-offs and weights. Without it the scripts use their built-in defaults.
 
 Instagram profiles usually need `--cookies <browser>` (your own logged-in browser) or an export from a scraper with `--provider file`. Details: [data sources](skills/creator-teardown/references/data-sources.md).
 

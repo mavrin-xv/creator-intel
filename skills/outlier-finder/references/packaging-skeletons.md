@@ -1,5 +1,7 @@
 # Packaging skeletons
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo.
+
 Write the title and the first frame before anything else. If neither makes someone stop, the script does not matter.
 
 | Skeleton | Example (invented bakery niche) |

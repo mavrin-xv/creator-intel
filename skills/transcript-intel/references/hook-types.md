@@ -1,5 +1,8 @@
 # Hook types
 
+> Shipped example. Replace with your own: see docs/build-your-own-canon.md in the pack repo.
+> `hooks.py` reads its rule table from the `hooks` section of a config JSON when you pass `--config` (defaults: `templates/creator-intel.example.json`). That JSON is the slot; this table describes the shipped rules.
+
 The hook is what is said and shown in the first 3 seconds (the first post of a thread, the first slide of a carousel). `hooks.py` labels it with these rules; a hook can carry several labels.
 
 | Type | Signal | Example (invented) | Works because |

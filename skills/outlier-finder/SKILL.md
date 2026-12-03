@@ -20,7 +20,7 @@ Raw views reward big channels. An outlier score compares each post to the same c
 2. **Read the outliers, not the table.** Open each BREAKOUT and outlier post. Note the topic, the promise in the title, the thumbnail or first frame, and the first line.
 3. **Check the patterns** the script prints (title words, openers, length, weekday). With fewer than 10 outliers these are leads, not findings. Confirm each against the posts you read.
 4. **Name the reason** for each outlier in one line: topic demand, packaging, format, timing, or an outside push (a collab, news, a repost). Outside pushes are not repeatable; mark them.
-5. **Turn into ideas.** For each repeatable reason, write 3 packaging candidates for the user's niche with the skeletons in [references/packaging-skeletons.md](references/packaging-skeletons.md). Title and first frame come before the script.
+5. **Turn into ideas.** For each repeatable reason, write 3 packaging candidates for the user's niche with the skeletons in [references/packaging-skeletons.md](references/packaging-skeletons.md). Title and first frame come before the script. The shipped skeletons are an example: if the user has a hook canon (`templates/hook-canon.md`, filled), use its skeletons first. How to build one: see `docs/build-your-own-canon.md` in the pack repo.
 
 ## Hard rules
 

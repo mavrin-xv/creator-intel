@@ -29,7 +29,7 @@ for s in "$HERE"/skills/*/; do
   cp -R "$s" "$DEST/skills/$name"
   echo "installed skill $name"
 done
-for k in creator-teardown comment-mining trend-scan competitor-research; do
+for k in creator-teardown outlier-finder transcript-intel comment-mining trend-scan competitor-research; do
   cp -R "$HERE/templates" "$DEST/skills/$k/"
 done
 

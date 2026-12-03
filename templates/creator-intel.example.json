@@ -1,0 +1,160 @@
+{
+  "_comment": "Shipped defaults for hooks.py, mine_comments.py, trend_score.py and outliers.py. Copy this file, edit your copy and pass it with --config. Each script reads only its own section. Unknown keys are ignored. Leave a key out to keep the built-in default. Patterns are Python regular expressions; hook patterns run on the lowercased hook, bucket patterns on the lowercased comment unless case_sensitive is true.",
+  "hooks": {
+    "_comment": "Rule table for hooks.py. A hook gets every label whose pattern matches. seconds is how much of a packed transcript counts as the hook.",
+    "seconds": 3.0,
+    "rules": [
+      {
+        "name": "number",
+        "pattern": "(\\$\\s?\\d|\\b\\d+([\\.,]\\d+)?\\s?(k|m|%|x)?\\b|\\b(two|three|four|five|six|seven|eight|nine|ten|twelve|hundred)\\s+\\w+s\\b)"
+      },
+      {
+        "name": "question",
+        "pattern": "(\\?|^(why|how|what|who|when|which|ever|do you|did you|have you|are you|is it|can you|would you)\\b)"
+      },
+      {
+        "name": "provocation",
+        "pattern": "(^don'?t\\b|\\b(stop|quit|never do|wrong|lie|lies|lying|than you think|myth|overrated|nobody (tells|talks)|no one (tells|talks)|unpopular|hot take|you're not|you are not)\\b)"
+      },
+      {
+        "name": "promise",
+        "pattern": "\\b(how to|here'?s how|you'?ll|you will|the secret|the trick|the only|step by step|guide|learn|without)\\b"
+      },
+      {
+        "name": "story",
+        "pattern": "^(last (week|month|year|night)|yesterday|i (was|got|spent|tried|quit|lost|made|built|started)|when i|my (first|biggest)|so i|this is how i)\\b"
+      },
+      {
+        "name": "shock",
+        "pattern": "\\b(worst|insane|crazy|shocking|never|banned|illegal|disaster|ruined|died|fired|broke)\\b"
+      },
+      {
+        "name": "fact",
+        "pattern": "\\b(most people|\\d+\\s?(%|percent)|the reason|science|research|study|studies|data|actually)\\b"
+      },
+      {
+        "name": "pov",
+        "pattern": "^(pov|if you'?re a|if you are a|me when|when you)\\b"
+      },
+      {
+        "name": "contrast",
+        "pattern": "\\b(vs\\.?|versus|before and after|instead of|but actually|not .+ but)\\b"
+      }
+    ]
+  },
+  "outliers": {
+    "_comment": "Cut-offs for outliers.py. A score is post views divided by the median of the previous window posts in the same lane. breakout and outlier are minimum scores, flop is the score a post must stay under.",
+    "breakout": 5,
+    "outlier": 2,
+    "flop": 0.5,
+    "window": 9,
+    "min_baseline": 3
+  },
+  "comments": {
+    "_comment": "Buckets for mine_comments.py, checked top to bottom; a comment lands in the first match. bank_buckets are the buckets saved by --bank.",
+    "buckets": [
+      {
+        "name": "cta_reply",
+        "pattern": "^\\s*[\\\"']?[A-Z]{3,12}[\\\"']?\\s*[.!]*\\s*$|^\\s*(send|link|info|guide|me)\\s*[.!]*\\s*$",
+        "case_sensitive": true
+      },
+      {
+        "name": "request",
+        "pattern": "\\b(please (make|do|show)|can you (make|do|show)|part 2|next video|do one on|tutorial on|more of)\\b"
+      },
+      {
+        "name": "question",
+        "pattern": "\\?|^(how|what|where|which|why|can|does|do|is|are|will|should)\\b"
+      },
+      {
+        "name": "objection",
+        "pattern": "\\b(too expensive|expensive|overpriced|scam|doesn'?t work|didn'?t work|not true|fake|clickbait|but what about|no way|i doubt|misleading)\\b"
+      },
+      {
+        "name": "pain",
+        "pattern": "\\b(i struggle|struggling|i can'?t|i couldn'?t|always fails?|keeps? (failing|happening)|frustrat|i hate when|my .* (won'?t|doesn'?t|never))\\b"
+      },
+      {
+        "name": "praise",
+        "pattern": "\\b(love|great|amazing|best|thank|helpful|finally|genius|so good)\\b"
+      }
+    ],
+    "bank_buckets": [
+      "question",
+      "objection",
+      "pain",
+      "request"
+    ],
+    "min_quote_chars": 15,
+    "repeat_words": 3,
+    "repeat_min": 3
+  },
+  "trends": {
+    "_comment": "Weights for trend_score.py. bands are [minimum priority, label] pairs; anything below the lowest gets band_below.",
+    "days": 30,
+    "min_shared": 2,
+    "fresh_floor": 0.2,
+    "default_impact": 5,
+    "default_confidence": 5,
+    "multi_source_min": 3,
+    "multi_source_bonus": 1,
+    "single_source_penalty": 2,
+    "heat_base": 0.5,
+    "bands": [
+      [
+        80,
+        "ACT NOW"
+      ],
+      [
+        50,
+        "this week"
+      ],
+      [
+        20,
+        "backlog"
+      ]
+    ],
+    "band_below": "skip",
+    "single_source_warn": 50,
+    "stop_words": [
+      "the",
+      "a",
+      "an",
+      "and",
+      "or",
+      "of",
+      "to",
+      "in",
+      "on",
+      "for",
+      "with",
+      "is",
+      "are",
+      "was",
+      "it",
+      "this",
+      "that",
+      "you",
+      "your",
+      "how",
+      "why",
+      "what",
+      "new",
+      "just",
+      "now",
+      "get",
+      "got",
+      "from",
+      "by",
+      "at",
+      "as",
+      "be",
+      "vs",
+      "who",
+      "will",
+      "can",
+      "its",
+      "into"
+    ]
+  }
+}

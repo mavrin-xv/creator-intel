@@ -22,6 +22,7 @@ Comments are the cheapest voice-of-customer data there is. The buckets show what
    This writes `work/c.info.json`. TikTok and some other sites also return comments; Instagram usually needs a scraper export.
 2. **Sort.** `python3 scripts/mine_comments.py work/c.info.json --top 8 --bank work/quote-bank.yaml --source-url <url> --source-type comment`.
    Buckets are checked in this order, and a comment lands in the first match: cta_reply, request, question, objection, pain, praise, other. Rules and limits: [references/buckets.md](references/buckets.md).
+   The shipped buckets are an English example. With your own, add `--config work/creator-intel.json` (defaults in `templates/creator-intel.example.json`, repo root); see `docs/build-your-own-canon.md` in the pack repo.
 3. **Read the top of each bucket** (the script sorts by likes). Fix wrong buckets by hand; regex misses sarcasm and other languages.
 4. **Name the comment-gate word** if cta_reply is large: it is the creator's lead magnet trigger. Check the caption or pinned comment for what it gives.
 5. **Turn into actions:**

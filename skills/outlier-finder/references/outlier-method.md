@@ -17,7 +17,7 @@
 | 0.5x to 2x | normal | The channel's usual range |
 | under 0.5x | flop | Topic or packaging to avoid |
 
-These cut-offs are conventions used by most outlier tools, not laws. Adjust with your own data.
+These cut-offs are conventions used by most outlier tools, not laws. Adjust with your own data: put `breakout`, `outlier` and `flop` in the `outliers` section of a config JSON and pass it with `--config` (defaults: `templates/creator-intel.example.json`).
 
 ## Age bias
 A post from yesterday has not finished collecting views. Ignore scores for posts younger than 7 days (Shorts, TikTok) or 28 days (long-form) unless they are already above 2x.
